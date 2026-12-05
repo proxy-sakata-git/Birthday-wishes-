@@ -994,6 +994,7 @@ class Game:
         self.ln_wish = LetterLine("WISH MADE.", f_wish, 8)
         self.ln_happy = LetterLine("HAPPY", f_hb, 7)
         self.ln_bday = LetterLine("BIRTHDAY!", f_hb, 7)
+        self.ln_name = LetterLine("SHIVANSH!", f_hb, 7)
 
     # ------------------------------------------------------------------ state
     def reset(self, to="intro"):
