@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday!</title>
+  <style>
+    :root {
+      --bg-1: #160c28;
+      --bg-2: #2b1347;
+      --cake-top: #ff9ebb;
+      --cake-side: #ff6b9d;
+      --cake-bottom: #e84a7f;
+      --frosting: #fff5f8;
+      --gold: #ffd166;
+      --text: #ffffff;
+      --muted: #e2d4f5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1));
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 32px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 6vw, 2.3rem);
+      line-height: 1.2;
+      color: var(--gold);
+      margin-bottom: 10px;
+      text-shadow: 0 2px 14px rgba(255, 209, 102, 0.35);
+    }
+
+    .message {
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 28px;
+      min-height: 48px;
+    }
+
+    .stage {
+      position: relative;
+      height: 220px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .plate {
+      position: absolute;
+      bottom: 8px;
+      width: 240px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, #cfd6e6, #ffffff, #cfd6e6);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .cake {
+      position: relative;
+      bottom: 16px;
+      width: 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: floatCake 2.8s ease-in-out infinite;
+    }
+
+    @keyframes floatCake {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .candle {
+      width: 14px;
+      height: 44px;
+      border-radius: 6px;
+      background: repeating-linear-gradient(
+        45deg,
+        #ff595e,
+        #ff595e 6px,
+        #ffffff 6px,
+        #ffffff 12px
+      );
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .flame {
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 24px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: radial-gradient(circle at 50% 70%, #fff7b2, #ff9f1c 65%, #ff4d6d 100%);
+      box-shadow: 0 0 18px #ffae00, 0 0 34px rgba(255, 136, 0, 0.7);
+      transform-origin: bottom center;
+      animation: flicker 0.18s infinite alternate;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .flame.blown {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      100% { transform: translateX(-50%) scale(1.08, 0.94) rotate(2deg); }
+    }
+
+    .tier-top {
+      width: 150px;
+      height: 48px;
+      background: linear-gradient(to right, var(--cake-side), var(--cake-top), var(--cake-side));
+      border-radius: 14px 14px 6px 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .icing {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: var(--frosting);
+      border-radius: 14px 14px 10px 10px;
+    }
+
+    .drip {
+      position: absolute;
+      top: 10px;
+      width: 16px;
+      height: 22px;
+      background: var(--frosting);
+      border-radius: 0 0 10px 10px;
+    }
+
+    .drip:nth-child(2) { left: 16px; height: 24px; }
+    .drip:nth-child(3) { left: 48px; height: 18px; }
+    .drip:nth-child(4) { left: 84px; height: 26px; }
+    .drip:nth-child(5) { right: 18px; height: 20px; }
+
+    .tier-bottom {
+      width: 190px;
+      height: 56px;
+      background: linear-gradient(to right, var(--cake-bottom), var(--cake-side), var(--cake-bottom));
+      border-radius: 10px 10px 14px 14px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 18px;
+    }
+
+    .sprinkle {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 18px -6px 0 #72efdd, -12px 6px 0 #ffbe0b, 38px 8px 0 #ffffff;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff758f, #ff4d6d);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .wish-banner {
+      margin-top: 16px;
+      font-size: 0.95rem;
+      color: #72efdd;
+      min-height: 22px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="card">
+    <h1 id="wish-title">Happy Birthday!</h1>
+    <p class="message" id="wish-message">
+      Make a wish and tap the candle or button below to blow it out!
+    </p>
+
+    <div class="stage">
+      <div class="cake" id="cake">
+        <div class="candle">
+          <div class="flame" id="flame" title="Tap to blow / relight"></div>
+        </div>
+        <div class="tier-top">
+          <div class="icing"></div>
+          <div class="drip"></div>
+          <div class="drip"></div>
+          <div class="drip"></div>
+          <div class="drip"></div>
+        </div>
+        <div class="tier-bottom">
+          <div class="sprinkle"></div>
+        </div>
+      </div>
+      <div class="plate"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-primary" id="blow-btn" type="button">Blow Candle</button>
+      <button class="btn-secondary" id="confetti-btn" type="button">More Confetti</button>
+      <button class="btn-secondary" id="edit-btn" type="button">Edit Wish</button>
+    </div>
+
+    <div class="wish-banner" id="wish-banner"></div>
+  </main>
+
+  <script>
+    const flame = document.getElementById("flame");
+    const blowBtn = document.getElementById("blow-btn");
+    const confettiBtn = document.getElementById("confetti-btn");
+    const editBtn = document.getElementById("edit-btn");
+    const wishTitle = document.getElementById("wish-title");
+    const wishMessage = document.getElementById("wish-message");
+    const wishBanner = document.getElementById("wish-banner");
+
+    let isLit = true;
+
+    function toggleCandle() {
+      isLit = !isLit;
+      if (!isLit) {
+        flame.classList.add("blown");
+        blowBtn.textContent = "Relight Candle";
+        wishBanner.textContent = "Your wish has been sent to the stars!";
+        spawnConfetti(90);
+      } else {
+        flame.classList.remove("blown");
+        blowBtn.textContent = "Blow Candle";
+        wishBanner.textContent = "Candle lit again—make another wish!";
+      }
+    }
+
+    blowBtn.addEventListener("click", toggleCandle);
+    flame.addEventListener("click", toggleCandle);
+
+    editBtn.addEventListener("click", () => {
+      const name = prompt("Enter name for the birthday title:", wishTitle.textContent.replace("Happy Birthday", "").replace("!", "").trim() || "Friend");
+      if (name !== null && name.trim() !== "") {
+        wishTitle.textContent = `Happy Birthday, ${name.trim()}!`;
+      }
+      const msg = prompt("Enter your custom birthday wish:", wishMessage.textContent);
+      if (msg !== null && msg.trim() !== "") {
+        wishMessage.textContent = msg.trim();
+      }
+    });
+
+    // Confetti animation
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    const colors = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#6a4c93", "#ff758f", "#72efdd"];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnConfetti(count = 70) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -10 - Math.random() * 80,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 3,
+          vy: 2 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.15,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.y < canvas.height + 20);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+
+    confettiBtn.addEventListener("click", () => spawnConfetti(80));
+    spawnConfetti(45);
+    updateConfetti();
+  </script>
+</body>
+</html>
